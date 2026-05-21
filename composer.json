@@ -1,0 +1,8 @@
+{
+    "name": "local/my-saas",
+    "description": "Local SaaS backend",
+    "license": "proprietary",
+    "require": {
+        "dompdf/dompdf": "^3.1"
+    }
+}
