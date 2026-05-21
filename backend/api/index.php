@@ -414,22 +414,27 @@ function handle_admin_plan_save(SaasAccessPolicy $access, SaasAdminRepository $a
     $access->requireAdmin();
     $body = SaasRequest::body();
     $id = SaasRequest::optionalInt($body, 'id');
-    $durationType = SaasRequest::string($body, 'duration_type', 20);
-    $durationDays = SaasRequest::int($body, 'duration_days');
     $price = SaasRequest::decimal($body, 'price');
 
     if ($price <= 0) {
         throw new SaasHttpException(422, 'Harga paket harus lebih dari 0.');
     }
 
-    $planId = $adminRepository->savePlan($id, [
-        'name' => SaasRequest::string($body, 'name', 120),
-        'duration_type' => $durationType,
-        'duration_days' => $durationDays,
+    $data = [
         'price' => $price,
         'description' => SaasRequest::optionalString($body, 'description', 1000),
-        'is_active' => SaasRequest::bool($body, 'is_active') ? 1 : 0,
-    ]);
+    ];
+
+    if ($id === null) {
+        $data = array_merge($data, [
+            'name' => SaasRequest::string($body, 'name', 120),
+            'duration_type' => SaasRequest::string($body, 'duration_type', 32),
+            'duration_days' => SaasRequest::int($body, 'duration_days'),
+            'is_active' => SaasRequest::bool($body, 'is_active') ? 1 : 0,
+        ]);
+    }
+
+    $planId = $adminRepository->savePlan($id, $data);
 
     SaasResponse::json([
         'ok' => true,

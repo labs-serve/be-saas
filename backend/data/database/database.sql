@@ -35,7 +35,7 @@ CREATE TABLE users (
 CREATE TABLE subscription_plans (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(120) NOT NULL,
-    duration_type ENUM('weekly_1', 'weekly_2', 'monthly_1') NOT NULL,
+    duration_type VARCHAR(32) NOT NULL,
     duration_days INT UNSIGNED NOT NULL,
     price DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
     description TEXT NULL,
@@ -43,15 +43,18 @@ CREATE TABLE subscription_plans (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    UNIQUE KEY uq_subscription_plans_duration_type (duration_type),
+    KEY idx_subscription_plans_duration (duration_type, duration_days),
     KEY idx_subscription_plans_is_active (is_active),
     CONSTRAINT chk_subscription_plans_duration_days
-        CHECK (duration_days IN (7, 14, 30)),
+        CHECK (duration_days BETWEEN 1 AND 365),
     CONSTRAINT chk_subscription_plans_duration_mapping
         CHECK (
             (duration_type = 'weekly_1' AND duration_days = 7)
             OR (duration_type = 'weekly_2' AND duration_days = 14)
             OR (duration_type = 'monthly_1' AND duration_days = 30)
+            OR (duration_type = 'monthly_2' AND duration_days = 60)
+            OR (duration_type = 'monthly_3' AND duration_days = 90)
+            OR (duration_type = 'custom' AND duration_days BETWEEN 1 AND 365)
         ),
     CONSTRAINT chk_subscription_plans_price
         CHECK (price >= 0),
@@ -267,7 +270,7 @@ SELECT
     bank.id,
     plan.price,
     'disetujui',
-    'backend/storage/uploads/payment-proofs/5/proof-20260520144637-e00906f07e67.jpg',
+    'backend/storage/uploads/payment-proofs/2/proof-20260520144637-e00906f07e67.jpg',
     'Data dummy disetujui.',
     '2026-05-20 14:46:37',
     admin_account.id,

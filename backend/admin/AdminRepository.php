@@ -343,9 +343,9 @@ final class SaasAdminRepository
 
     public function savePlan(?int $id, array $data): int
     {
-        $this->assertPlanDuration($data['duration_type'], (int)$data['duration_days']);
-
         if ($id === null) {
+            $this->assertPlanDuration((string)$data['duration_type'], (int)$data['duration_days']);
+
             $statement = $this->db->prepare(
                 'INSERT INTO subscription_plans (name, duration_type, duration_days, price, description, is_active)
                  VALUES (:name, :duration_type, :duration_days, :price, :description, :is_active)'
@@ -357,12 +357,8 @@ final class SaasAdminRepository
 
         $statement = $this->db->prepare(
             'UPDATE subscription_plans
-             SET name = :name,
-                 duration_type = :duration_type,
-                 duration_days = :duration_days,
-                 price = :price,
-                 description = :description,
-                 is_active = :is_active
+             SET price = :price,
+                 description = :description
              WHERE id = :id'
         );
         $statement->execute(array_merge($data, ['id' => $id]));
@@ -585,10 +581,20 @@ final class SaasAdminRepository
             'weekly_1' => 7,
             'weekly_2' => 14,
             'monthly_1' => 30,
+            'monthly_2' => 60,
+            'monthly_3' => 90,
         ];
 
+        if ($durationType === 'custom') {
+            if ($durationDays < 1 || $durationDays > 365) {
+                throw new SaasHttpException(422, 'Durasi custom harus antara 1 sampai 365 hari.');
+            }
+
+            return;
+        }
+
         if (!isset($valid[$durationType]) || $valid[$durationType] !== $durationDays) {
-            throw new SaasHttpException(422, 'Durasi paket tidak sesuai aturan PRD.');
+            throw new SaasHttpException(422, 'Durasi paket tidak sesuai pilihan preset.');
         }
     }
 
